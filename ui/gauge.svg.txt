@@ -1,0 +1,24 @@
+<svg width="__W__" height="__W__" viewBox="0 0 200 200" role="img" aria-label="{{g.lbl}}">
+<sc-if value="{{th.isDial}}" hint-placeholder-val="{{ false }}"><circle cx="100" cy="100" r="97" fill="{{th.face}}" stroke="#8d8a82" stroke-width="2"></circle></sc-if>
+<sc-if value="{{th.isRing}}" hint-placeholder-val="{{ true }}">
+<path d="{{g.track}}" fill="none" stroke="{{th.ln}}" stroke-width="{{th.trackW}}" stroke-linecap="round"></path>
+<path d="{{g.track}}" fill="none" stroke="{{g.col}}" stroke-width="{{th.trackW}}" stroke-linecap="round" pathLength="100" stroke-dasharray="{{g.dash}}"></path>
+</sc-if>
+<sc-if value="{{th.ticks}}" hint-placeholder-val="{{ false }}">
+<path d="{{g.minD}}" stroke="{{th.tickC}}" stroke-width="1"></path>
+<path d="{{g.majD}}" stroke="{{th.tickC}}" stroke-width="2.4"></path>
+<path d="{{g.redD}}" fill="none" stroke="#ff4d4d" stroke-width="3"></path>
+<sc-for list="{{g.nums}}" as="n" hint-placeholder-count="9"><text x="{{n.x}}" y="{{n.y}}" text-anchor="middle" font-size="15" font-weight="600" font-family="{{th.ff}}" fill="{{n.col}}">{{n.t}}</text></sc-for>
+</sc-if>
+<sc-if value="{{th.isSeg}}" hint-placeholder-val="{{ false }}">
+<path d="{{g.segOff}}" stroke="{{th.ln}}" stroke-width="6"></path>
+<path d="{{g.segOn}}" stroke="{{th.ac}}" stroke-width="6"></path>
+<path d="{{g.segRed}}" stroke="#ff4d4d" stroke-width="6"></path>
+</sc-if>
+<sc-if value="{{th.isDial}}" hint-placeholder-val="{{ false }}">
+<g transform="{{g.needle}}"><path d="M98.3 114 L99.6 24 L100.4 24 L101.7 114Z" fill="{{th.ac}}"></path></g>
+<circle cx="100" cy="100" r="7" fill="{{th.ink}}"></circle>
+</sc-if>
+<text x="100" y="{{th.valY}}" text-anchor="middle" font-size="{{th.valSize}}" font-weight="700" font-family="{{th.ff}}" fill="{{th.valCol}}">{{g.val}}</text>
+<text x="100" y="{{th.unitY}}" text-anchor="middle" font-size="12" font-weight="500" font-family="{{th.ff}}" fill="{{th.unitCol}}">{{g.unit}}</text>
+</svg>

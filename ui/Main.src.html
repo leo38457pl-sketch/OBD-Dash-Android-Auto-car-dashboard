@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>OBD Dash – telefon</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Rajdhani:wght@500;600;700&family=Barlow+Condensed:wght@400;500;600;700&family=Orbitron:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button,input{font-family:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+@keyframes obdblink{0%,49%{opacity:1}50%,100%{opacity:.25}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; background: {{th.bgFill}}; color: {{th.fg}}; font-family: {{th.ff}}; text-shadow: {{th.glow}}; -webkit-text-stroke: {{th.stroke}} currentColor">
+
+<div style="height: 60px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; border-bottom: 1px solid {{th.ln}}">
+<div style="font-size: 22px; font-weight: 700">OBD Dash</div>
+<button onClick="{{toggleConn}}" style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid {{th.ln}}; background: {{th.tileFill}}; box-shadow: {{th.shadow}}; backdrop-filter: {{th.blur}}; -webkit-backdrop-filter: {{th.blur}}; font-size: 13px; font-weight: 600"><span style="width: 9px; height: 9px; border-radius: 5px; background: {{connDot}}"></span>{{connTxt}}</button>
+</div>
+
+<div style="flex: 1; overflow-y: auto; padding: 12px 12px 20px; display: flex; flex-direction: column; gap: 12px">
+
+<sc-if value="{{isDash}}" hint-placeholder-val="{{ true }}">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{bigs}}" as="g" hint-placeholder-count="2">
+<div onClick="{{g.tap}}" onDragOver="{{g.over}}" onDrop="{{g.drop}}" style="position: relative; box-sizing: border-box; height: 182px; background: {{th.tileFill}}; box-shadow: {{th.shadow}}; backdrop-filter: {{th.blur}}; -webkit-backdrop-filter: {{th.blur}}; border: 1.5px solid {{g.border}}; border-radius: 18px; display: flex; align-items: center; justify-content: center">
+<sc-if value="{{g.full}}" hint-placeholder-val="{{ true }}"><svg width="164" height="164" viewBox="0 0 200 200" role="img" aria-label="{{g.lbl}}" style="filter: {{th.gFilter}}; overflow: visible"><defs><linearGradient id="{{g.gid}}" gradientUnits="userSpaceOnUse" x1="20" y1="0" x2="180" y2="0"><stop offset="0" stop-color="{{th.g1}}"></stop><stop offset="1" stop-color="{{th.g2}}"></stop></linearGradient><radialGradient id="{{g.fid}}" cx="0.5" cy="0.42" r="0.6"><stop offset="0.55" stop-color="{{th.face}}"></stop><stop offset="1" stop-color="{{th.faceEdge}}"></stop></radialGradient></defs>
+<sc-if value="{{th.isDial}}" hint-placeholder-val="{{ false }}"><circle cx="100" cy="100" r="97" fill="{{g.faceUrl}}" stroke="#8d8a82" stroke-width="2"></circle></sc-if>
+<sc-if value="{{th.isRing}}" hint-placeholder-val="{{ true }}">
+<path d="{{g.track}}" fill="none" stroke="{{th.ln}}" stroke-width="{{th.trackW}}" stroke-linecap="round"></path>
+<g opacity="0.38"><path d="{{g.zoneD}}" fill="none" stroke="#ff3b30" stroke-width="{{th.trackW}}" stroke-linecap="butt"></path><path d="{{g.zoneEnd}}" fill="none" stroke="#ff3b30" stroke-width="{{th.trackW}}" stroke-linecap="round"></path></g>
+<path d="{{g.track}}" fill="none" stroke="{{g.col}}" stroke-width="{{th.trackW}}" stroke-linecap="round" pathLength="100" stroke-dasharray="{{g.dash}}" style="animation: {{g.anim}}"></path>
+</sc-if>
+<sc-if value="{{th.ticks}}" hint-placeholder-val="{{ false }}">
+<path d="{{g.minD}}" stroke="{{th.tickC}}" stroke-width="1"></path>
+<path d="{{g.majD}}" stroke="{{th.tickC}}" stroke-width="2.4"></path>
+<path d="{{g.redD}}" fill="none" stroke="#ff4d4d" stroke-width="3"></path>
+<sc-for list="{{g.nums}}" as="n" hint-placeholder-count="9"><text x="{{n.x}}" y="{{n.y}}" text-anchor="middle" font-size="15" font-weight="600" font-family="{{th.ff}}" fill="{{n.col}}">{{n.t}}</text></sc-for>
+</sc-if>
+<sc-if value="{{th.isSeg}}" hint-placeholder-val="{{ false }}">
+<path d="{{g.segOff}}" stroke="{{th.ln}}" stroke-width="{{th.segW}}" stroke-linecap="{{th.segCap}}"></path>
+<path d="{{g.segOffRed}}" stroke="#ff3b30" stroke-opacity="0.35" stroke-width="{{th.segW}}" stroke-linecap="{{th.segCap}}"></path>
+<path d="{{g.segOn}}" stroke="{{g.onCol}}" stroke-width="{{th.segW}}" stroke-linecap="{{th.segCap}}" style="animation: {{g.anim}}"></path>
+<path d="{{g.segRed}}" stroke="#ff4d4d" stroke-width="{{th.segW}}" stroke-linecap="{{th.segCap}}"></path>
+</sc-if>
+<sc-if value="{{th.isDial}}" hint-placeholder-val="{{ false }}">
+<g transform="{{g.needle}}"><path d="M98.3 114 L99.6 24 L100.4 24 L101.7 114Z" fill="{{th.ac}}"></path></g>
+<circle cx="100" cy="100" r="7" fill="{{th.ink}}"></circle>
+</sc-if>
+<text x="100" y="{{th.valY}}" text-anchor="middle" font-size="{{th.valSize}}" font-weight="700" font-family="{{th.ff}}" fill="{{th.valCol}}">{{g.val}}</text>
+<text x="100" y="{{th.unitY}}" text-anchor="middle" font-size="13.2" font-weight="500" font-family="{{th.ff}}" fill="{{th.unitCol}}">{{g.unit}}</text>
+</svg><div style="position: absolute; top: 8px; left: 11px; font-size: 11px; color: {{th.mu}}">{{g.name}}</div><button aria-label="Przesuń kafelek" draggable="true" onDragStart="{{g.dragStart}}" onClick="{{g.grab}}" style="position: absolute; top: 4px; right: 4px; width: 34px; height: 34px; border-radius: 9px; border: none; background: transparent; color: {{g.hcol}}; opacity: {{g.hop}}; display: flex; align-items: center; justify-content: center; cursor: grab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="{{moveIcon}}"></path></svg></button></sc-if>
+<sc-if value="{{g.empty}}" hint-placeholder-val="{{ false }}"><div style="font-size: 14px; color: {{th.mu}}">+ Dodaj dane</div></sc-if>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<sc-if value="{{movingHint}}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; font-weight: 600; line-height: 1.3; color: {{th.ac}}">{{moveTxt}}</div></sc-if>
+<sc-if value="{{noMoving}}" hint-placeholder-val="{{ true }}"><div style="font-size: 18px; font-weight: 700">Dane na żywo</div></sc-if>
+<button onClick="{{openPick}}" style="flex-shrink: 0; height: 38px; padding: 0 14px; border-radius: 12px; border: 1px solid {{th.ln}}; background: {{th.tileFill}}; box-shadow: {{th.shadow}}; backdrop-filter: {{th.blur}}; -webkit-backdrop-filter: {{th.blur}}; font-size: 14px; font-weight: 600">Wybierz dane</button>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{tiles}}" as="t" hint-placeholder-count="8">
+<div onClick="{{t.tap}}" onDragOver="{{t.over}}" onDrop="{{t.drop}}" style="position: relative; min-height: 94px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid {{t.border}}; background: {{th.tileFill}}; box-shadow: {{th.shadow}}; backdrop-filter: {{th.blur}}; -webkit-backdrop-filter: {{th.blur}}; padding: 10px 12px">
+<sc-if value="{{t.full}}" hint-placeholder-val="{{ true }}">
+<div style="font-size: 12.5px; line-height: 1.25; color: {{th.mu}}; padding-right: 30px; min-height: 31px">{{t.label}}</div>
+<div style="font-size: 26px; font-weight: 700; white-space: nowrap; color: {{t.col}}; font-variant-numeric: tabular-nums; animation: {{t.anim}}">{{t.val}} <span style="font-size: 13px; font-weight: 500; color: {{th.mu}}">{{t.unit}}</span></div>
+<div style="height: 4px; border-radius: 2px; margin-top: 6px; background: {{t.track}}"><div style="height: 4px; border-radius: 2px; width: {{t.w}}; background: {{t.bar}}; animation: {{t.anim}}"></div></div>
+<button aria-label="Przesuń kafelek" draggable="true" onDragStart="{{t.dragStart}}" onClick="{{t.grab}}" style="position: absolute; top: 4px; right: 4px; width: 34px; height: 34px; border-radius: 9px; border: none; background: transparent; color: {{t.hcol}}; opacity: {{t.hop}}; display: flex; align-items: center; justify-content: center; cursor: grab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="{{moveIcon}}"></path></svg></button>
+</sc-if>
+<sc-if value="{{t.empty}}" hint-placeholder-val="{{ false }}">
+<div style="height: 70px; display: flex; align-items: center; justify-content: center; font-size: 14px; color: {{th.mu}}">+ Dodaj dane</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{isTrip}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{movingHint}}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; font-weight: 600; color: {{th.ac}}">{{moveTxt}}</div></sc-if>
+<sc-for list="{{tripMain}}" as="t" hint-placeholder-count="1">
+<div onClick="{{t.tap}}" onDragOver="{{t.over}}" onDrop="{{t.drop}}" style="position: relative; background: {{th.tileFill}}; box-shadow: {{th.shadow}}; backdrop-filter: {{th.blur}}; -webkit-backdrop-filter: {{th.blur}}; border: 1.5px solid {{t.border}}; border-radius: 20px; padding: 18px; text-align: center">
+<div style="font-size: 14px; color: {{th.mu}}">{{t.label}}</div>
+<div style="font-size: 60px; font-weight: 700; line-height: 1.1; color: {{t.col}}">{{t.val}}</div>
+<div style="font-size: 15px; color: {{th.mu}}">{{t.unit}}</div>
+<button aria-label="Przesuń kafelek" draggable="true" onDragStart="{{t.dragStart}}" onClick="{{t.grab}}" style="position: absolute; top: 6px; right: 6px; width: 38px; height: 38px; border-radius: 10px; border: none; background: transparent; color: {{t.hcol}}; opacity: {{t.hop}}; display: flex; align-items: center; justify-content: center; cursor: grab"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="{{moveIcon}}"></path></svg></button>
+</div>
+</sc-for>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{tripRest}}" as="t" hint-placeholder-count="6">
+<div onClick="{{t.tap}}" onDragOver="{{t.over}}" onDrop="{{t.drop}}" style="position: relative; background: {{th.tileFill}}; box-shadow: {{th.shadow}}; backdrop-filter: {{th.blur}}; -webkit-backdrop-filter: {{th.blur}}; border: 1.5px solid {{t.border}}; border-radius: 14px; padding: 12px 10px; text-align: center">
+<div style="font-size: 14px; line-height: 1.25; color: {{th.mu}}; padding: 0 22px">{{t.label}}</div>
+<div style="font-size: 29px; font-weight: 700; line-height: 1.15; white-space: nowrap; color: {{t.col}}">{{t.val}}</div>
+<div style="font-size: 14px; color: {{th.mu}}">{{t.unit}}</div>
+<button aria-label="Przesuń kafelek" draggable="true" onDragStart="{{t.dragStart}}" onClick="{{t.grab}}" style="position: absolute; top: 4px; right: 4px; width: 34px; height: 34px; border-radius: 9px; border: none; background: transparent; color: {{t.hcol}}; opacity: {{t.hop}}; display: flex; align-items: center; justify-content: center; cursor: grab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="{{moveIcon}}"></path></svg></button>
+</div>
+</sc-for>
+</div>
+<button onClick="{{resetTrip}}" style="height: 52px; border-radius: 14px; border: 1.5px solid #ff4d4d; background: {{resetBg}}; color: {{resetFg}}; font-size: 16px; font-weight: 700">{{resetTxt}}</button>
+</sc-if>
+
+<sc-if value="{{isDtc}}" hint-placeholder-val="{{ false }}">
+<div style="background: {{th.tileFill}}; box-shadow: {{th.shadow}}; backdrop-filter: {{th.blur}}; -webkit-backdrop-filter: {{th.blur}}; border: 1px solid {{th.ln}}; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 12px">
+<div style="width: 46px; height: 40px; border-radius: 10px; border: 1px solid {{th.ln}}; display: flex; align-items: center; justify-content: center"><svg width="28" height="21" viewBox="0 0 26 20" role="img" aria-label="Kontrolka silnika"><path d="{{milD}}" fill="{{milCol}}"></path></svg></div>
+<div><div style="font-size: 18px; font-weight: 700">{{sumT}}</div><div style="font-size: 13px; color: {{th.mu}}">{{sumS}}</div></div>
+</div>
+<div style="display: grid; grid-template-columns: 1.3fr 1fr; gap: 8px">
+<button onClick="{{readDtc}}" style="height: 48px; border-radius: 12px; border: none; background: {{th.ac}}; color: {{th.onAc}}; font-size: 15px; font-weight: 700">{{readTxt}}</button>
+<button onClick="{{clearDtc}}" style="height: 48px; border-radius: 12px; border: 1.5px solid #ff4d4d; background: transparent; color: #ff4d4d; font-size: 15px; font-weight: 700">Skasuj kody</button>
+</div>
+</div>
+<form onSubmit="{{find}}" style="display: flex; gap: 8px">
+<label style="flex: 1; display: flex"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden">Kod błędu</span><input value="{{query}}" onChange="{{setQuery}}" placeholder="Sprawdź kod, np. P0300" maxlength="5" style="flex: 1; min-width: 0; height: 46px; padding: 0 14px; border-radius: 12px; border: 1px solid {{th.ln}}; background: {{th.tileFill}}; box-shadow: {{th.shadow}}; backdrop-filter: {{th.blur}}; -webkit-backdrop-filter: {{th.blur}}; font-size: 16px"></label>
+<button style="height: 46px; padding: 0 16px; border-radius: 12px; border: 1px solid {{th.ln}}; background: {{th.tileFill}}; box-shadow: {{th.shadow}}; backdrop-filter: {{th.blur}}; -webkit-backdrop-filter: {{th.blur}}; font-size: 15px; font-weight: 600">Szukaj</button>
+</form>
+<sc-if value="{{hasQ}}" hint-placeholder-val="{{ false }}"><button onClick="{{clearQuery}}" style="align-self: flex-start; height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid {{th.ln}}; background: transparent; font-size: 13px">← Wróć do odczytanych kodów</button></sc-if>
+<sc-if value="{{noCodes}}" hint-placeholder-val="{{ true }}"><div style="padding: 18px; border: 1px dashed {{th.ln}}; border-radius: 14px; text-align: center; font-size: 14px; color: {{th.mu}}">{{emptyTxt}}</div></sc-if>
+<sc-for list="{{codes}}" as="c" hint-placeholder-count="3">
+<div style="background: {{th.tileFill}}; box-shadow: {{th.shadow}}; backdrop-filter: {{th.blur}}; -webkit-backdrop-filter: {{th.blur}}; border: 1px solid {{th.ln}}; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap"><span style="font-size: 26px; font-weight: 700; color: {{c.col}}">{{c.code}}</span><span style="font-size: 12px; padding: 2px 8px; border-radius: 8px; border: 1px solid {{c.col}}; color: {{c.col}}">{{c.tag}}</span></div>
+<div style="font-size: 15px; font-weight: 600; line-height: 1.3">{{c.title}}</div>
+<button onClick="{{c.toggle}}" style="align-self: flex-start; height: 34px; padding: 0; border: none; background: transparent; font-size: 13.5px; color: {{th.mu}}">Możliwe przyczyny ({{c.ncause}}) {{c.arrow}}</button>
+<sc-if value="{{c.open}}" hint-placeholder-val="{{ true }}">
+<ul style="margin: 0 0 4px; padding-left: 18px; font-size: 14px; line-height: 1.5"><sc-for list="{{c.causes}}" as="x" hint-placeholder-count="3"><li>{{x.t}}</li></sc-for></ul>
+</sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{c.links}}" as="l" hint-placeholder-count="2">
+<a href="{{l.url}}" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 10px; border-radius: 9px; border: 1px solid {{th.ln}}; background: {{th.bg}}; color: {{th.ac}}; text-decoration: none; font-size: 13px; font-weight: 600">{{l.name}}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="{{extIcon}}"></path></svg></a>
+</sc-for>
+</div>
+</div>
+</sc-for>
+<div style="font-size: 12.5px; line-height: 1.45; color: {{th.mu}}">Linki prowadzą do rozdziałów instrukcji serwisowej Rio YB (kiamanual.com) o danym podzespole: opis, dane techniczne i sposób sprawdzenia.</div>
+</sc-if>
+
+<sc-if value="{{isSet}}" hint-placeholder-val="{{ false }}">
+<div style="background: {{th.tileFill}}; box-shadow: {{th.shadow}}; backdrop-filter: {{th.blur}}; -webkit-backdrop-filter: {{th.blur}}; border: 1px solid {{th.ln}}; border-radius: 18px; padding: 2px 14px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 70px; border-bottom: 1px solid {{th.ln}}">
+<div style="min-width: 0"><div style="font-size: 13px; color: {{th.mu}}">Adapter OBD</div><div style="font-size: 16px; font-weight: 700">{{adName}}</div><div style="font-size: 12px; color: {{th.mu}}">{{adMac}}</div></div>
+<div style="display: flex; gap: 6px; flex-shrink: 0">
+<button onClick="{{openAdapter}}" style="height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid {{th.ln}}; background: {{th.bg}}; font-size: 14px; font-weight: 600">Wybierz</button>
+<button onClick="{{toggleConn}}" style="height: 40px; min-width: 84px; padding: 0 12px; border-radius: 10px; border: 1px solid {{th.ac}}; background: {{connBtnBg}}; color: {{connBtnFg}}; font-size: 14px; font-weight: 700">{{connBtnTxt}}</button>
+</div>
+</div>
+<sc-for list="{{steppers}}" as="p" hint-placeholder-count="3">
+<div style="display: flex; justify-content: space-between; align-items: center; height: 58px; border-bottom: 1px solid {{th.ln}}">
+<span style="font-size: 15px">{{p.label}}</span>
+<div style="display: flex; align-items: center; gap: 6px">
+<button aria-label="Zmniejsz" onClick="{{p.dec}}" style="width: 44px; height: 40px; border-radius: 10px; border: 1px solid {{th.ln}}; background: {{th.bg}}; font-size: 22px">−</button>
+<span style="min-width: 84px; text-align: center; font-size: 15px; font-weight: 700">{{p.val}}</span>
+<button aria-label="Zwiększ" onClick="{{p.inc}}" style="width: 44px; height: 40px; border-radius: 10px; border: 1px solid {{th.ln}}; background: {{th.bg}}; font-size: 22px">+</button>
+</div>
+</div>
+</sc-for>
+<div style="display: flex; justify-content: space-between; align-items: center; height: 54px; border-bottom: 1px solid {{th.ln}}"><span style="font-size: 15px">Dane na zegarach</span><button onClick="{{openPick}}" style="height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid {{th.ln}}; background: {{th.bg}}; font-size: 14px; font-weight: 600">{{nSelTxt}}</button></div>
+<div style="display: flex; justify-content: space-between; align-items: center; height: 54px">
+<span style="font-size: 15px">Ekran zawsze włączony</span>
+<button aria-label="Ekran zawsze włączony" onClick="{{toggleKeep}}" style="width: 52px; height: 30px; border-radius: 15px; border: none; padding: 3px; display: flex; justify-content: {{keepJust}}; background: {{keepBg}}"><span style="width: 24px; height: 24px; border-radius: 12px; background: #ffffff"></span></button>
+</div>
+</div>
+<div style="font-size: 14px; font-weight: 700; padding: 0 4px">Motyw</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{themes}}" as="m" hint-placeholder-count="12">
+<button onClick="{{m.pick}}" style="height: 76px; padding: 0; border-radius: 12px; border: {{m.bw}} solid {{m.ln}}; background: {{m.bg}}; color: {{m.fg}}; font-family: {{m.ff}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px">
+<span style="font-size: 19px; font-weight: 700">88°</span><span style="width: 28px; height: 4px; border-radius: 2px; background: {{m.ac}}"></span><span style="font-size: 11px; font-weight: 600">{{m.name}}</span></button>
+</sc-for>
+</div>
+<div style="background: {{th.tileFill}}; box-shadow: {{th.shadow}}; backdrop-filter: {{th.blur}}; -webkit-backdrop-filter: {{th.blur}}; border: 1px solid {{th.ln}}; border-radius: 16px; padding: 12px 14px; font-size: 13.5px; line-height: 1.45; color: {{th.mu}}">Android Auto: po podłączeniu telefonu do radia aplikacja pokaże zegary na ekranie auta. Ustawienia i motyw są wspólne dla telefonu i radia.</div>
+</sc-if>
+</div>
+
+<div style="height: 72px; flex-shrink: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid {{th.ln}}; background: {{th.navBg}}; backdrop-filter: blur(14px)">
+<sc-for list="{{tabs}}" as="b" hint-placeholder-count="4">
+<button onClick="{{b.pick}}" style="position: relative; border: none; background: none; color: {{b.col}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; font-weight: 600">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{b.icon}}"></path></svg>{{b.short}}
+<sc-if value="{{b.hasBadge}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 8px; left: 56%; min-width: 18px; height: 18px; border-radius: 9px; background: #ffa000; color: #111111; font-size: 11px; line-height: 18px; -webkit-text-stroke: 0px">{{b.badge}}</span></sc-if>
+</button>
+</sc-for>
+</div>
+
+<sc-if value="{{anySheet}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: rgba(0,0,0,0.6); display: flex; align-items: flex-end">
+<div style="width: 100%; max-height: 80%; overflow-y: auto; box-sizing: border-box; background: {{th.tileFill}}; box-shadow: {{th.shadow}}; backdrop-filter: {{th.blur}}; -webkit-backdrop-filter: {{th.blur}}; border-top: 1px solid {{th.ln}}; border-radius: 20px 20px 0 0; padding: 10px 16px 18px">
+<div style="width: 40px; height: 4px; border-radius: 2px; background: {{th.ln}}; margin: 0 auto 10px"></div>
+<sc-if value="{{sheetPick}}" hint-placeholder-val="{{ true }}">
+<div style="font-size: 19px; font-weight: 700">Dane na żywo</div>
+<div style="font-size: 13px; color: {{th.mu}}; margin: 2px 0 8px">Wybierz do 10 miejsc: 1–2 to duże zegary. {{nSelTxt}}.</div>
+<sc-for list="{{items}}" as="i" hint-placeholder-count="18">
+<button onClick="{{i.toggle}}" style="width: 100%; display: flex; align-items: center; gap: 12px; min-height: 48px; border: none; border-bottom: 1px solid {{th.ln}}; background: transparent; font-size: 15px; text-align: left; padding: 0">
+<span style="width: 28px; height: 28px; flex-shrink: 0; border-radius: 14px; border: 2px solid {{th.mu}}; background: {{i.bg}}; color: {{i.fg}}; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; box-sizing: border-box">{{i.pos}}</span>{{i.name}}</button>
+</sc-for>
+<div style="display: flex; justify-content: flex-end; margin-top: 14px"><button onClick="{{closeSheet}}" style="height: 46px; padding: 0 22px; border-radius: 12px; border: none; background: {{th.ac}}; color: {{th.onAc}}; font-size: 15px; font-weight: 700">Gotowe</button></div>
+</sc-if>
+<sc-if value="{{sheetAdapter}}" hint-placeholder-val="{{ false }}">
+<div style="font-size: 19px; font-weight: 700">Wybierz adapter OBD</div>
+<div style="font-size: 13px; line-height: 1.4; color: {{th.mu}}; margin: 2px 0 8px">Sparowane urządzenia Bluetooth. Adapter sparuj najpierw w ustawieniach Bluetooth telefonu (PIN zwykle 1234).</div>
+<sc-for list="{{adapters}}" as="a" hint-placeholder-count="4">
+<button onClick="{{a.pick}}" style="width: 100%; display: flex; align-items: center; gap: 12px; min-height: 58px; border: none; border-bottom: 1px solid {{th.ln}}; background: transparent; text-align: left; padding: 0">
+<div style="flex: 1; min-width: 0"><div style="font-size: 15px; font-weight: 600; color: {{a.col}}">{{a.name}}</div><div style="font-size: 12px; color: {{th.mu}}">{{a.mac}} · {{a.kind}}</div></div>
+<span style="font-size: 18px; font-weight: 700; color: {{th.ac}}">{{a.mark}}</span></button>
+</sc-for>
+<div style="display: flex; justify-content: flex-end; margin-top: 14px"><button onClick="{{closeSheet}}" style="height: 46px; padding: 0 18px; border-radius: 12px; border: 1px solid {{th.ln}}; background: transparent; font-size: 15px">Anuluj</button></div>
+</sc-if>
+<sc-if value="{{sheetClear}}" hint-placeholder-val="{{ false }}">
+<div style="font-size: 19px; font-weight: 700">Skasować kody błędów?</div>
+<div style="font-size: 14px; line-height: 1.45; color: {{th.mu}}; margin-top: 6px">Usuwa zapisane kody, zamrożoną ramkę i wyniki testów gotowości. Kontrolka zgaśnie, ale wróci, jeśli usterka nadal jest.</div>
+<div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px">
+<button onClick="{{closeSheet}}" style="height: 46px; padding: 0 18px; border-radius: 12px; border: 1px solid {{th.ln}}; background: transparent; font-size: 15px">Anuluj</button>
+<button onClick="{{confirmClear}}" style="height: 46px; padding: 0 18px; border-radius: 12px; border: 1.5px solid #ff4d4d; background: transparent; color: #ff4d4d; font-size: 15px; font-weight: 700">Skasuj</button>
+</div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 16px; right: 16px; bottom: 86px; padding: 12px 14px; border-radius: 12px; background: {{th.fg}}; color: {{th.bg}}; font-size: 14px; font-weight: 600; text-align: center">{{toast}}</div></sc-if>
+</div>
+</x-dc>
+</body>
+</html>
