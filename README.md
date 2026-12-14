@@ -19,7 +19,16 @@ Built with Claude Code.
 2. Pair your ELM327 adapter in phone Bluetooth settings (PIN usually 1234).
 3. Open OBD Dash, pick the adapter, tap connect.
 
-Note: Android Auto hides apps that are not installed from the Play Store, so the Android Auto part needs extra setup on your side.
+### Android Auto
+Android Auto only shows apps that look like they were installed from the Play Store. A normally sideloaded APK works on the phone, but it does not appear in Android Auto.
+
+I got it to show up by installing the APK with **KingInstaller** (free Android app):
+1. Install KingInstaller on the phone.
+2. In KingInstaller pick `OBD-Dash-1.2.1.apk`, leave **Root** and **Shizuku** off and tap **Install as king**.
+3. In Android Auto settings → *Customize launcher*, make sure **OBD Dash** is ticked.
+
+Use **Install as king** for every update as well; a normal install over it hides the app from Android Auto again.
+Use at your own risk, and don't fiddle with the app while driving.
 
 ## Build
 Android Studio or Gradle (JDK 17): `./gradlew assembleDebug`.
